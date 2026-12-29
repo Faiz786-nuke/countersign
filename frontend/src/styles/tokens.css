@@ -1,0 +1,85 @@
+/* Generated from DESIGN.md by `npm run tokens`. Do not edit. */
+
+:root {
+  --font-display: 560 34px/1.15 'Besley Variable', serif;
+  --tracking-display: -0.01em;
+  --font-headline: 560 24px/1.25 'Besley Variable', serif;
+  --tracking-headline: normal;
+  --font-title: 650 17px/1.35 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --tracking-title: normal;
+  --font-body: 420 15px/1.5 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --tracking-body: normal;
+  --font-label: 550 13px/1.4 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --tracking-label: normal;
+  --font-figure: 600 48px/1 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --tracking-figure: -0.02em;
+  --font-data: 450 13px/1.45 'Spline Sans Mono Variable', ui-monospace, monospace;
+  --tracking-data: normal;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+  --space-3xl: 48px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+  --radius-full: 999px;
+  --motion-quick: 120ms ease-out;
+  --motion-settle: 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-lamp: 620ms cubic-bezier(0.5, 0, 0.2, 1);
+}
+
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+  --background: #e9eeec;
+  --surface: #f8faf9;
+  --surface-raised: #ffffff;
+  --surface-sunken: #dde5e1;
+  --outline: #c0ccc7;
+  --outline-strong: #6f807a;
+  --on-surface: #14201d;
+  --on-surface-muted: #4a5954;
+  --primary: #0e4f63;
+  --primary-hover: #0a3d4d;
+  --on-primary: #ffffff;
+  --primary-container: #cde2e8;
+  --block: #a3174a;
+  --on-block: #ffffff;
+  --block-container: #f7dce5;
+  --review: #744b00;
+  --review-container: #f5e5bf;
+  --clear: #1a6241;
+  --clear-container: #d1e9db;
+  --chart-series: #0a7aa6;
+  --chart-block: #b81d56;
+  --chart-review: #b98200;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --background: #110f24;
+  --surface: #191733;
+  --surface-raised: #232046;
+  --surface-sunken: #0c0a1b;
+  --outline: #39356a;
+  --outline-strong: #7d78b5;
+  --on-surface: #e9e8f7;
+  --on-surface-muted: #aca9cf;
+  --primary: #74cdf2;
+  --primary-hover: #a2e0fa;
+  --on-primary: #07202b;
+  --primary-container: #1c3a57;
+  --block: #ff85a8;
+  --on-block: #3a0419;
+  --block-container: #471a3b;
+  --review: #f0d264;
+  --review-container: #3b3322;
+  --clear: #7be3b0;
+  --clear-container: #163c3a;
+  --chart-series: #3597c4;
+  --chart-block: #e0557f;
+  --chart-review: #b8941f;
+}

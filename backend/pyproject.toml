@@ -1,0 +1,60 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "countersign"
+version = "1.0.0"
+description = "Fraud operations desk: rules, a ranking model and a review queue."
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "sqlalchemy>=2.0.36",
+  "alembic>=1.14",
+  "pydantic-settings>=2.6",
+  "python-multipart>=0.0.18",
+  "tzdata>=2024.2",
+  "pandas>=2.2,<3",
+  # The model artifact is a pickle, so the version that wrote it has to be the version that reads it.
+  "scikit-learn==1.7.2",
+  "joblib>=1.4",
+  "prometheus-client>=0.21",
+]
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.2"]
+dev = ["pytest>=8.3", "pytest-cov>=6", "pytest-xdist>=3.6", "httpx>=0.28", "ruff>=0.8", "mypy>=1.13"]
+
+[project.scripts]
+countersign = "countersign.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/countersign"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+src = ["src", "tests"]
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF"]
+ignore = ["B008", "RUF001", "RUF002"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+packages = ["countersign"]
+mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = ["pandas.*", "sklearn.*", "joblib.*"]
+ignore_missing_imports = true

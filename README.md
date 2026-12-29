@@ -1,136 +1,102 @@
-# Fraud Detection System
+# Countersign
 
-This repository contains a fraud detection system that uses a combination of **Random Forest machine learning model** and **rule-based detection** to identify fraudulent transactions. The system is built using **Flask**, **SQLite**, and **Python-based machine learning libraries**.
+**A fraud operations desk: rules, a ranking model and a review queue for the people who decide.**
 
-## Features
-- **Machine Learning Model (Random Forest)** for fraud detection.
-- **Rule-Based Fraud Detection** using configurable conditions.
-- **Web Interface** to manually add rules and analyze transactions.
-- **API Endpoints** for processing and reporting fraud cases.
+Payments come in, rules and a model flag the suspicious ones, and an analyst works through them. Every flag
+says why it was raised, every decision can be undone, and every rule can be tried on past payments before it
+goes live.
 
-## Technology Stack
+![The review queue in bright mode](docs/screenshots/queue-light.png)
 
-### **Frontend:**
-- **HTML, CSS, JavaScript** – For UI and data visualization.
-- **Live Server** – To run the frontend locally.
+It began as a prototype our team built at the DTU Hackathon in 2025 ([original code](legacy/)). This version is a
+re-engineering of it: we audited the prototype, wrote down what was wrong, and rebuilt it.
 
-### **Backend:**
-- **Python (Flask)** – Handles API requests and ML model execution.
-- **SQLite** – Stores transactions and fraud detection results.
+## Run it
 
-### **Machine Learning & Fraud Detection:**
-- **Random Forest Classifier** – Used for fraud detection.
-- **Scikit-learn** – Model training and evaluation.
-- **Rule-Based System** – Identifies fraudulent transactions using defined conditions.
-
-### **Other Tools & Libraries:**
-- **Pandas & NumPy** – Data processing.
-- **Pickle** – Model storage and loading.
-- **Curl / Postman** – API testing.
-
-## Installation Requirements
-
-### **Prerequisites:**
-Ensure you have **Python 3.8+** installed along with the following dependencies:
+Needs Python 3.12+ and Node 22.22.2+ (or 24.15+, or 26).
 
 ```bash
-pip install flask pandas numpy scikit-learn pickle-mixin
+make setup   # installs, builds, and loads about 6,000 demo payments
+make run     # http://localhost:8000
 ```
 
-## Steps to Run Locally
+Settings are listed in [.env.example](.env.example): sign-in, partner accounts, Postgres and a webhook for alerts.
+`make backup` copies the database while the app runs.
 
-Follow these steps to set up and run the fraud detection system locally:
+For development, `make dev` runs both sides with reload, and `make check` runs everything CI does.
 
-### **1) Train the Machine Learning Model**
-Run the following script to train the fraud detection model:
+## What to look at first
 
-```bash
-python train_fraud_model.py
-```
+| | |
+|---|---|
+| **The queue** | Press `J` / `K` to move, `C` to confirm fraud, `R` to release, `N` to add a note, `⌘K` to find anything. |
+| **Rules → Edit “Unusual browser”** | The prototype shipped this rule. The backtest shows it matches 100% of payments. |
+| **Check** | Drag the amount and watch the score, the reasons and the seal change before anything is saved. |
+| **Fraud reports** | Report a payment that passed. A case opens, and the overview counts it as missed. |
+| **How it works** | Send four example payments through the live system, step by step. |
+| **Model** | Drag the review budget to see what the model is worth, including how uncertain that is. |
+| **The theme button** | Bright mode is a banknote in daylight. Dark mode is the same note under a UV lamp. |
 
-### **2) Start Rule Manager**
-This script allows manual addition of fraud detection rules:
+<table>
+<tr>
+<td><img src="docs/screenshots/check-dark.png" alt="Checking a payment in dark mode"></td>
+<td><img src="docs/screenshots/rule-editor-light.png" alt="The rule editor with a backtest showing a rule matches every payment"></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/model-dark.png" alt="The model page with a review budget slider"></td>
+<td><img src="docs/screenshots/overview-dark.png" alt="The overview, showing whether past flags were right"></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/how-it-works-light.png" alt="An example payment followed through the rules, the model and the policy"></td>
+<td><img src="docs/screenshots/reports-light.png" alt="Fraud reports waiting for a decision, beside the form that adds one"></td>
+</tr>
+</table>
 
-```bash
-python rule_manager.py
-```
+## Decisions worth asking about
 
-### **3) Open the Web Interface**
-- Open the **index.html** file in a browser.
-- If using **Live Server**, right-click on **index.html** and select `Open with Live Server`.
+**The prototype could be taken over with one request.** Rule conditions ran through Python's `eval()`. We confirmed
+that a crafted rule could run shell commands, then replaced `eval` with a small language that is parsed, type-checked
+and interpreted ([code](backend/src/countersign/domain/rules.py), [ADR 1](docs/adr/0001-rule-language.md)). The exploit
+is now a test.
 
-### **4) Add Fraud Detection Rules Manually**
-In the web UI, manually enter the following fraud detection rules:
+**The model is not allowed to block anyone.** The dataset has 11 frauds in 172,926 payments. Always answering “not
+fraud” would be 99.99% accurate, so accuracy is not reported. Reviewing the riskiest 0.5% of payments catches 4.3 of
+the 11 on average, and anywhere from 1 to 8 depending on the split. That is useful for ordering a queue and nothing
+more, so that is all it does ([ADR 2](docs/adr/0002-model-ranks-only.md)).
 
-| Condition | Action |
-|-----------|--------|
-| `transaction_amount > 1000000` | High-value transaction flagged |
-| `transaction_hour < 5 or transaction_hour > 23` | Suspicious transaction time detected |
-| `transaction_payment_mode_anonymous in [3, 6, 7]` | Uncommon payment mode used |
-| `payer_browser_anonymous > 5` | Unusual browser detected |
-| `payment_gateway_bank_anonymous in [5, 9, 12]` | Suspicious bank gateway used |
+**Four services became one.** The prototype ran several Flask apps against one SQLite file. Now there is one FastAPI
+service with clear layers inside ([architecture](docs/ARCHITECTURE.md), [ADR 3](docs/adr/0003-modular-monolith.md)).
 
-### **5) Start Fraud Detection API**
-Run the Flask API that processes transactions and applies fraud detection:
+**A burst of payments could slip past the burst rule.** Payments arriving together did not count each other. We
+reproduced it, fixed it with a lock per payer, and proved the test fails without the lock
+([system design](docs/SYSTEM_DESIGN.md)).
 
-```bash
-python fraud_detection_api.py
-```
+**The design is specified, then generated.** [DESIGN.md](DESIGN.md) holds the design tokens in Google Labs' open
+format. The CSS variables are built from it, and CI fails if the two disagree.
 
-### **6) Add Transactions**
-Run the script to add transactions to the system:
+**The signature element carries information.** Each payment draws its own guilloche, the interlaced line work on
+banknotes. Ordinary payments draw cleanly. Risky ones come apart.
 
-```bash
-python trans_add.py
-```
+## How it is checked
 
-## API Endpoints
+- 158 backend tests, run on both SQLite and Postgres, and 25 frontend tests. Each bug that we
+  reproduced in the prototype's request handling has a regression test.
+- `mypy --strict`, strict TypeScript, `ruff`, `oxlint` and the DESIGN.md linter all pass clean.
+- Every page was audited with axe-core in both themes at desktop, laptop and phone width, with
+  no violations. This was run by hand and is not part of CI yet.
 
-### **1. Detect Fraudulent Transactions**
-#### **Endpoint:**
-```http
-POST /detect_fraud
-```
-#### **Request Body (JSON Format):**
-```json
-{
-  "transaction_id": "txn_1234",
-  "amount": 50000,
-  "hour": 23,
-  "payment_mode": 6,
-  "browser_id": 7,
-  "bank_gateway": 9
-}
-```
-#### **Response:**
-```json
-{
-  "transaction_id": "txn_1234",
-  "fraud_status": "Fraudulent",
-  "fraud_score": 0.85,
-  "reason": "Uncommon payment mode used"
-}
-```
+## Known limits
 
-### **2. Get Fraud Reports**
-#### **Endpoint:**
-```http
-GET /fraud_report
-```
-#### **Response:**
-```json
-{
-  "total_transactions": 11,
-  "total_fraudulent": 7,
-  "total_fraud_amount": 3260000.75,
-  "avg_fraud_score": 0.52
-}
-```
+- **Sign-in is basic and off by default.** Set `COUNTERSIGN_USERS="asha:a-long-password"` to turn it on, and history will
+  record names. It needs HTTPS in front of it. Accounts are managed in the settings, and any desk account can change rules.
+- **Alerts go to the app and one webhook,** such as Slack. There is no email and no rota.
+- **The Docker image was written on a machine without Docker.** CI builds and starts it.
+- **The demo flatters the model.** The demo queue contains the frauds it was trained on. The figures on the Model page
+  come from cross-validation and do not have that problem.
+- Currency (₹) and the on-screen timezone (India) are constants in the client.
 
-## Future Enhancements
-- **Improve ML Model** by fine-tuning and adding more features.
-- **Database Integration** to allow real-time tracking.
-- **Admin Panel** for better rule management.
+## Documents
 
----
-Feel free to contribute by submitting pull requests or opening issues!
+[Audit of the prototype](docs/AUDIT.md) · [Design critique](docs/DESIGN_CRITIQUE.md) · [Architecture](docs/ARCHITECTURE.md) ·
+[System design](docs/SYSTEM_DESIGN.md) · [Design system](DESIGN.md) ·
+[The redesign brief](docs/REDESIGN_PROMPT.md) · API reference at `/docs` while the app is running

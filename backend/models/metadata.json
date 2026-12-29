@@ -1,0 +1,179 @@
+{
+  "version": "91fe788ed79e",
+  "sha256": "91fe788ed79eedfe9a8272a447f64ba4a6330de26d562f3f3b3562bd4944f49c",
+  "trained_at": "2026-12-29T16:18:17+00:00",
+  "algorithm": "Random forest",
+  "sklearn": "1.7.2",
+  "dataset": {
+    "sha256": "372b423a2c86773d43d4a0f1234c8ba3f1b647baeb0e130fbeb7bbea25ccb2f9",
+    "rows": 172926,
+    "frauds": 11,
+    "fraud_payers": 7,
+    "first_day": "2024-11-01",
+    "last_day": "2024-11-06"
+  },
+  "evaluation": {
+    "method": "5-fold cross-validation grouped by payer, repeated 12 times",
+    "base_rate": 6.4e-05,
+    "candidates": {
+      "Random forest": {
+        "average_precision": 0.0083,
+        "budget_curve": [
+          {
+            "budget": 0.001,
+            "reviews": 180,
+            "caught": 1.7,
+            "caught_low": 0,
+            "caught_high": 4
+          },
+          {
+            "budget": 0.002,
+            "reviews": 350,
+            "caught": 2.6,
+            "caught_low": 1,
+            "caught_high": 4
+          },
+          {
+            "budget": 0.003,
+            "reviews": 535,
+            "caught": 3.2,
+            "caught_low": 1,
+            "caught_high": 7
+          },
+          {
+            "budget": 0.005,
+            "reviews": 868,
+            "caught": 4.3,
+            "caught_low": 1,
+            "caught_high": 8
+          },
+          {
+            "budget": 0.0075,
+            "reviews": 1283,
+            "caught": 4.8,
+            "caught_low": 1,
+            "caught_high": 8
+          },
+          {
+            "budget": 0.01,
+            "reviews": 1694,
+            "caught": 5.2,
+            "caught_low": 3,
+            "caught_high": 8
+          },
+          {
+            "budget": 0.015,
+            "reviews": 2519,
+            "caught": 5.5,
+            "caught_low": 3,
+            "caught_high": 8
+          },
+          {
+            "budget": 0.02,
+            "reviews": 3310,
+            "caught": 5.5,
+            "caught_low": 3,
+            "caught_high": 8
+          },
+          {
+            "budget": 0.03,
+            "reviews": 4866,
+            "caught": 6.4,
+            "caught_low": 3,
+            "caught_high": 9
+          },
+          {
+            "budget": 0.05,
+            "reviews": 7838,
+            "caught": 6.8,
+            "caught_low": 3,
+            "caught_high": 10
+          }
+        ]
+      },
+      "Logistic regression": {
+        "average_precision": 0.0014,
+        "budget_curve": [
+          {
+            "budget": 0.001,
+            "reviews": 179,
+            "caught": 0.2,
+            "caught_low": 0,
+            "caught_high": 2
+          },
+          {
+            "budget": 0.002,
+            "reviews": 354,
+            "caught": 0.5,
+            "caught_low": 0,
+            "caught_high": 2
+          },
+          {
+            "budget": 0.003,
+            "reviews": 525,
+            "caught": 0.8,
+            "caught_low": 0,
+            "caught_high": 2
+          },
+          {
+            "budget": 0.005,
+            "reviews": 878,
+            "caught": 1.0,
+            "caught_low": 0,
+            "caught_high": 3
+          },
+          {
+            "budget": 0.0075,
+            "reviews": 1333,
+            "caught": 1.6,
+            "caught_low": 0,
+            "caught_high": 4
+          },
+          {
+            "budget": 0.01,
+            "reviews": 1766,
+            "caught": 2.1,
+            "caught_low": 0,
+            "caught_high": 5
+          },
+          {
+            "budget": 0.015,
+            "reviews": 2604,
+            "caught": 3.1,
+            "caught_low": 0,
+            "caught_high": 5
+          },
+          {
+            "budget": 0.02,
+            "reviews": 3440,
+            "caught": 3.7,
+            "caught_low": 1,
+            "caught_high": 6
+          },
+          {
+            "budget": 0.03,
+            "reviews": 5040,
+            "caught": 4.4,
+            "caught_low": 1,
+            "caught_high": 7
+          },
+          {
+            "budget": 0.05,
+            "reviews": 8132,
+            "caught": 5.8,
+            "caught_low": 3,
+            "caught_high": 8
+          }
+        ]
+      }
+    }
+  },
+  "typical": {
+    "amount": 205.9,
+    "hour": 14.0,
+    "browser": 12,
+    "channel": "web",
+    "payment_mode": 0,
+    "gateway_bank": 6
+  }
+}
