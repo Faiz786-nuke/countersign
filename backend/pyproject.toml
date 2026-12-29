@@ -15,7 +15,7 @@ dependencies = [
   "pydantic-settings>=2.6",
   "python-multipart>=0.0.18",
   "tzdata>=2024.2",
-  "pandas>=2.2,<3",
+  "pandas>=3.1.2,<4",
   # The model artifact is a pickle, so the version that wrote it has to be the version that reads it.
   "scikit-learn==1.7.2",
   "joblib>=1.4",
