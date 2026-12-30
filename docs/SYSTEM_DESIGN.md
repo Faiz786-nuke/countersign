@@ -151,5 +151,8 @@ lost. For Postgres, use `pg_dump` or continuous archiving.
 | Scoring blocks a live checkout | Move `ScoringService` out, set a time budget, and decide what to answer when it runs out |
 | Several hundred confirmed frauds | Retrain on reviewers' decisions, and compare the new model with the old one before switching |
 
-**Not proven here.** The Docker image and the CI workflow have not run yet, because this machine has no Docker. The first
-push runs both. Nothing has been tested on real payments, or for longer than a few minutes under load.
+**Proven in CI.** Every push runs the tests on SQLite and Postgres, builds the Docker image, starts it and checks that it
+answers.
+
+**Not proven.** The app has not been deployed to a public server, has never handled real payments, and has been under
+load for only a few minutes at a time.
