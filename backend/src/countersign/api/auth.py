@@ -2,6 +2,9 @@
 
 Basic was chosen because browsers and API clients both speak it already. It sends the password with every request, so
 it needs HTTPS in front. Without COUNTERSIGN_USERS set, there is no sign-in and the app should stay on localhost.
+
+With COUNTERSIGN_PUBLIC_VIEW on, people without a password can look but not change anything. This is decided here, for
+every request, so a new endpoint that changes something is closed to them until it is listed below.
 """
 
 import base64
@@ -18,11 +21,18 @@ from countersign.config import Account
 
 #: Used in the history when sign-in is off.
 ANONYMOUS = Account("analyst", "", partner=False)
+#: Someone looking around a public demo.
+VISITOR = Account("visitor", "", partner=False)
 #: Load balancers have no password.
 OPEN_PATHS = {"/api/v1/health", "/api/v1/health/live"}
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 #: Everything a partner may do.
 PARTNER_CAN = {("POST", "/api/v1/reports")}
+#: What a visitor may send. Both work something out and save nothing.
+VISITOR_CAN = {("POST", "/api/v1/payments/preview"), ("POST", "/api/v1/rules/backtest")}
+SIGN_IN_PATH = "/sign-in"
+#: Asks even a visitor for a password: the way in, and figures that are only for whoever runs the app.
+NEVER_PUBLIC = {SIGN_IN_PATH, "/metrics"}
 
 
 class Guesses:
@@ -74,7 +84,7 @@ def _signed_in(header: str, accounts: Mapping[str, Account]) -> Account | None:
     return account if matches else None
 
 
-def install(app: FastAPI, accounts: Mapping[str, Account]) -> None:
+def install(app: FastAPI, accounts: Mapping[str, Account], *, public_view: bool = False) -> None:
     guesses = Guesses()
 
     @app.middleware("http")
@@ -83,13 +93,18 @@ def install(app: FastAPI, accounts: Mapping[str, Account]) -> None:
         if request.method not in SAFE_METHODS and request.headers.get("sec-fetch-site") == "cross-site":
             return problem(403, "Forbidden", "Changes can only be made from this site.")
         request.state.account = ANONYMOUS
-        if accounts and request.url.path not in OPEN_PATHS:
+        path = request.url.path
+        header = request.headers.get("authorization", "")
+        if accounts and public_view and not header and path not in NEVER_PUBLIC:
+            if request.method not in SAFE_METHODS and (request.method, path) not in VISITOR_CAN:
+                return problem(403, "Read-only", "This demo is read-only. Sign in to make changes.")
+            request.state.account = VISITOR
+        elif accounts and path not in OPEN_PATHS:
             address = request.client.host if request.client else ""
             if wait := guesses.wait(address):
                 response = problem(429, "Too many attempts", f"Too many wrong passwords. Try again in {wait} seconds.")
                 response.headers["Retry-After"] = str(wait)
                 return response
-            header = request.headers.get("authorization", "")
             account = _signed_in(header, accounts)
             if account is None:
                 if header:  # Browsers always ask once without a password.
@@ -97,7 +112,7 @@ def install(app: FastAPI, accounts: Mapping[str, Account]) -> None:
                 response = problem(401, "Sign in", "Sign in with your name and password.")
                 response.headers["WWW-Authenticate"] = 'Basic realm="Countersign", charset="UTF-8"'
                 return response
-            if account.partner and (request.method, request.url.path) not in PARTNER_CAN:
+            if account.partner and (request.method, path) not in PARTNER_CAN:
                 return problem(403, "Forbidden", "This account can only report fraud, with POST /api/v1/reports.")
             request.state.account = account
         return await call_next(request)

@@ -7,6 +7,7 @@ from fastapi import APIRouter, Path, Query, Request, Response, UploadFile
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from sqlalchemy import func, select
 
+from countersign.api.auth import VISITOR
 from countersign.api.deps import (
     AccountDep,
     ActorDep,
@@ -38,6 +39,7 @@ from countersign.services.schemas import (
     HitOut,
     ImportResult,
     Insights,
+    Me,
     PaymentDetail,
     PaymentFields,
     PaymentIn,
@@ -70,6 +72,12 @@ def health(session: SessionDep, predictor: PredictorDep) -> dict[str, str]:
     """Can it do its work? If not, send traffic elsewhere until it can."""
     session.execute(select(Payment.id).limit(1))
     return {"status": "ok", "model": predictor.version}
+
+
+@router.get("/me", tags=["system"])
+def me(account: AccountDep) -> Me:
+    """Who is asking, so that a client can leave out what they may not do."""
+    return Me(name=account.name, can_change=account is not VISITOR)
 
 
 @metrics.get("/metrics", include_in_schema=False)

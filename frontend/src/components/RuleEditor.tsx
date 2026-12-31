@@ -3,6 +3,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { api, ApiError } from '../lib/api'
 import { formatMoney, formatNumber, formatPercent } from '../lib/format'
 import { useDebounced } from '../lib/hooks'
+import { useCanChange } from '../lib/me'
 import type { Backtest, Effect, Rule } from '../lib/types'
 import { Dialog, EFFECTS, Field, Segmented, StandingTag } from './ui'
 
@@ -21,6 +22,7 @@ export function RuleEditor({ rule, start, onClose, onFailed, onSaved }: Props) {
   const [condition, setCondition] = useState(rule?.condition ?? start?.condition ?? '')
   const [effect, setEffect] = useState<Effect>(rule?.effect ?? 'review')
   const box = useRef<HTMLTextAreaElement>(null)
+  const canChange = useCanChange()
 
   const fields = useQuery({ queryKey: ['rule-fields'], queryFn: api.ruleFields, staleTime: Infinity })
   const settled = useDebounced(condition.trim(), 250)
@@ -53,7 +55,7 @@ export function RuleEditor({ rule, start, onClose, onFailed, onSaved }: Props) {
   }
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    save.mutate()
+    if (canChange) save.mutate()
   }
 
   return (
@@ -114,11 +116,17 @@ export function RuleEditor({ rule, start, onClose, onFailed, onSaved }: Props) {
         )}
         <div className="dialog-actions">
           <button type="button" className="button" onClick={onClose}>
-            Cancel
+            {canChange ? 'Cancel' : 'Close'}
           </button>
-          <button type="submit" className="button button-primary" disabled={save.isPending || Boolean(problem) || !condition.trim() || !name.trim()}>
-            Save rule
-          </button>
+          {canChange && (
+            <button
+              type="submit"
+              className="button button-primary"
+              disabled={save.isPending || Boolean(problem) || !condition.trim() || !name.trim()}
+            >
+              Save rule
+            </button>
+          )}
         </div>
       </form>
     </Dialog>

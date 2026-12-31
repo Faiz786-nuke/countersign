@@ -8,6 +8,7 @@ import type {
   FraudReport,
   ImportResult,
   Insights,
+  Me,
   ModelCard,
   PaymentDetail,
   PaymentFields,
@@ -75,6 +76,7 @@ const send = <T>(method: string, path: string, body: unknown, signal?: AbortSign
   })
 
 export const api = {
+  me: () => request<Me>('/me'),
   payments: (query: { status: StatusFilter; sort: Sort; q?: string; limit?: number; offset?: number }) => {
     const params = new URLSearchParams()
     for (const [key, value] of Object.entries(query)) if (value) params.set(key, String(value))

@@ -7,6 +7,7 @@ import { EffectTag, Failed, Loading, TableScroll } from '../components/ui'
 import { api } from '../lib/api'
 import { formatNumber } from '../lib/format'
 import { useTitle } from '../lib/hooks'
+import { useCanChange } from '../lib/me'
 import { useRefresh } from '../lib/refresh'
 import type { Rule } from '../lib/types'
 
@@ -24,6 +25,7 @@ export function Rules() {
   const rules = useQuery({ queryKey: ['rules'], queryFn: api.rules })
   const changes = useQuery({ queryKey: ['activity', 'rule'], queryFn: () => api.activity({ subject: 'rule', limit: 6 }) })
   const refresh = useRefresh()
+  const canChange = useCanChange()
   const write = (starter?: (typeof STARTERS)[number]) => {
     setStart(starter)
     setEditing('new')
@@ -51,7 +53,7 @@ export function Rules() {
       <div className="page-head">
         <h1>Rules</h1>
         <button type="button" className="button button-primary" onClick={() => write()}>
-          New rule
+          {canChange ? 'New rule' : 'Try a rule'}
         </button>
       </div>
       <p className="lede">
@@ -72,7 +74,7 @@ export function Rules() {
               className="switch"
               aria-checked={rule.enabled}
               aria-label={rule.name}
-              disabled={toggle.isPending && toggle.variables.id === rule.id}
+              disabled={!canChange || (toggle.isPending && toggle.variables.id === rule.id)}
               onClick={() => toggle.mutate(rule)}
             />
             <div className="rule-text">
@@ -89,19 +91,21 @@ export function Rules() {
                 </span>
               )}
             </p>
-            <div className="rule-actions">
-              <button type="button" className="button" aria-label={`Edit ${rule.name}`} onClick={() => setEditing(rule)}>
-                Edit
-              </button>
-              <button
-                type="button"
-                className="button button-quiet"
-                aria-label={`Delete ${rule.name}`}
-                onClick={() => remove.mutate(rule)}
-              >
-                Delete
-              </button>
-            </div>
+            {canChange && (
+              <div className="rule-actions">
+                <button type="button" className="button" aria-label={`Edit ${rule.name}`} onClick={() => setEditing(rule)}>
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  className="button button-quiet"
+                  aria-label={`Delete ${rule.name}`}
+                  onClick={() => remove.mutate(rule)}
+                >
+                  Delete
+                </button>
+              </div>
+            )}
           </li>
         ))}
       </ul>

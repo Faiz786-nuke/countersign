@@ -5,7 +5,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 
@@ -52,7 +52,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.sessions = sessions
     app.state.predictor = Predictor(settings.model_dir)
 
-    auth.install(app, settings.accounts)
+    auth.install(app, settings.accounts, public_view=settings.public_view)
     app.add_middleware(Limits, hosts=settings.hosts, upload_max_bytes=settings.import_max_bytes)
 
     # Added after sign-in, so it wraps it and refusals carry these headers too.
@@ -68,6 +68,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     errors.install(app)
     app.include_router(router)
     app.include_router(metrics)
+
+    @app.get(auth.SIGN_IN_PATH, include_in_schema=False)
+    def sign_in() -> RedirectResponse:
+        """Sign-in has asked for the password by the time this runs."""
+        return RedirectResponse("/", 303)
+
     _serve_client(app, settings)
     return app
 

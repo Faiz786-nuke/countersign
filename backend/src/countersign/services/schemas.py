@@ -292,6 +292,11 @@ class Alert(Out):
     payment: PaymentSummary
 
 
+class Me(Out):
+    name: str
+    can_change: bool
+
+
 class Alerts(Out):
     open_cases: int
     waiting_reports: int

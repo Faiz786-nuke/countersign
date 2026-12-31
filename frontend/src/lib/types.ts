@@ -230,3 +230,8 @@ export interface ModelCard {
     candidates: Record<string, { average_precision: number; budget_curve: BudgetPoint[] }>
   }
 }
+
+export interface Me {
+  name: string
+  can_change: boolean
+}

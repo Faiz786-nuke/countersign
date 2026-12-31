@@ -1,7 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, expect, it, vi } from 'vitest'
-import { alerts, fakeServer, open, payment } from './server'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { alerts, fakeServer, me, open, payment } from './server'
 
 const amount = (text: string) => screen.findByRole('heading', { level: 2, name: text })
 
@@ -189,4 +189,43 @@ it('announces new cases, but not the ones already there', async () => {
   await act(() => vi.advanceTimersByTimeAsync(10_500))
   expect(await screen.findByText('₹900 blocked: High value')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Open' })).toBeInTheDocument()
+})
+
+describe('a visitor to the public demo', () => {
+  beforeEach(() => {
+    me.now = { name: 'visitor', can_change: false }
+  })
+  afterEach(() => {
+    me.now = { name: 'asha', can_change: true }
+  })
+
+  it('can read a case but not decide it, with buttons or keys', async () => {
+    const calls = fakeServer([payment('A', { amount: 100 })])
+    open('/')
+    await amount('₹100')
+    expect(await screen.findByText(/This is a read-only demo/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Sign in to make changes' })).toHaveAttribute('href', '/sign-in')
+    expect(screen.queryByRole('button', { name: /Confirm fraud|Release payment/ })).not.toBeInTheDocument()
+    await userEvent.keyboard('cr')
+    expect(calls.some((call) => call.method !== 'GET')).toBe(false)
+  })
+
+  it('can try a rule but not save, switch, edit or delete one', async () => {
+    fakeServer([])
+    open('/rules')
+    await userEvent.click(await screen.findByRole('button', { name: 'Try a rule' }))
+    await userEvent.type(screen.getByLabelText('Condition'), 'amount > 5')
+    expect(await screen.findByText(/recorded payments match/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Save rule' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^(Edit|Delete) / })).not.toBeInTheDocument()
+    expect(screen.getByRole('switch', { name: 'High value', hidden: true })).toBeDisabled()
+  })
+
+  it('is not offered the forms that save something', async () => {
+    fakeServer([])
+    open('/check?from=csv')
+    await screen.findByText(/This is a read-only demo/)
+    expect(await screen.findByLabelText('Amount slider')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Record payment|Choose a file/ })).not.toBeInTheDocument()
+  })
 })

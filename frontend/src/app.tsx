@@ -5,6 +5,7 @@ import { ErrorBoundary } from './components/ErrorBoundary'
 import { ThemeToggle } from './components/ThemeToggle'
 import { useAlerts } from './lib/alerts'
 import { formatNumber } from './lib/format'
+import { useCanChange } from './lib/me'
 import { About } from './pages/About'
 import { Check } from './pages/Check'
 import { Model } from './pages/Model'
@@ -20,6 +21,7 @@ function Shell() {
   const { pathname } = useLocation()
   const onCase = pathname.startsWith('/cases/')
   const alerts = useAlerts()
+  const canChange = useCanChange()
 
   // On a phone the menu scrolls sideways. Keep the current page in view.
   const nav = useRef<HTMLElement>(null)
@@ -86,6 +88,11 @@ function Shell() {
         </button>
         <ThemeToggle />
       </header>
+      {!canChange && (
+        <p className="visitor">
+          This is a read-only demo with sample payments. <a href="/sign-in">Sign in to make changes</a>
+        </p>
+      )}
       <main id="main" tabIndex={-1}>
         <ErrorBoundary key={onCase ? '/' : pathname}>
           <Outlet />

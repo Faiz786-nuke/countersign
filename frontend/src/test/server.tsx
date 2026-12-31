@@ -47,6 +47,9 @@ export const insights: Insights = {
   detection: { caught: 3, false_alarms: 3, missed: 1, undecided: 4, passed: 90 },
 }
 
+/** Whether /me says that this person may change things. */
+export const me = { now: { name: 'asha', can_change: true } }
+
 /** What /alerts answers. Tests change it to make something happen. */
 export const alerts: { now: Alerts } = { now: { open_cases: 2, waiting_reports: 1, latest: null } }
 
@@ -77,6 +80,7 @@ export function fakeServer(payments: PaymentDetail[]) {
         store.set(found.id, updated)
         return answer(updated)
       }
+      if (path === '/me') return answer(me.now)
       if (path === '/alerts') return answer(alerts.now)
       if (path === '/activity') return answer([])
       if (path === '/insights') return answer(insights)
