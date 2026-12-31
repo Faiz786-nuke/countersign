@@ -20,6 +20,30 @@
   text-decoration: none;
 }
 
+/* Shown to someone looking around the public demo. The queue fills what is left under it. */
+.visitor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 var(--space-sm);
+  min-height: 40px;
+  margin: 0;
+  padding: var(--space-xs) var(--space-lg);
+  color: var(--on-surface);
+  background: var(--primary-container);
+  font: var(--font-label);
+  text-align: center;
+}
+
+body:has(.visitor) {
+  --above: 100px;
+}
+
+.visitor a {
+  color: inherit;
+}
+
 .topbar nav {
   display: flex;
   gap: var(--space-xs);

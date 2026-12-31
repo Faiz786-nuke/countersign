@@ -7,12 +7,14 @@ import { expectOwnAlert } from '../lib/alerts'
 import { api, ApiError } from '../lib/api'
 import { formatMoney, formatNumber, formatTime } from '../lib/format'
 import { useDebounced, useTitle } from '../lib/hooks'
+import { useCanChange } from '../lib/me'
 import { useRefresh } from '../lib/refresh'
 
 const LIMIT = 50
 
 export function Reports() {
   useTitle('Fraud reports')
+  const canChange = useCanChange()
   const [params, setParams] = useSearchParams()
   const show = params.get('show') === 'all' ? 'all' : 'waiting'
   const reports = useQuery({
@@ -75,7 +77,7 @@ export function Reports() {
           )}
         </section>
         <div className="stack">
-          <ReportForm key={params.get('payment')} payment={params.get('payment') ?? ''} />
+          {canChange && <ReportForm key={params.get('payment')} payment={params.get('payment') ?? ''} />}
           <section className="panel">
             <h2>Let a partner report directly</h2>
             <p className="muted">

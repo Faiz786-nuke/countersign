@@ -79,7 +79,7 @@ banknotes. Ordinary payments draw cleanly. Risky ones come apart.
 
 ## How it is checked
 
-- 158 backend tests, run on both SQLite and Postgres, and 25 frontend tests. Each bug that we
+- 176 backend tests, run on both SQLite and Postgres, and 28 frontend tests. Each bug that we
   reproduced in the prototype's request handling has a regression test.
 - `mypy --strict`, strict TypeScript, `ruff`, `oxlint` and the DESIGN.md linter all pass clean.
 - Every page was audited with axe-core in both themes at desktop, laptop and phone width, with
@@ -89,6 +89,8 @@ banknotes. Ordinary payments draw cleanly. Risky ones come apart.
 
 - **Sign-in is basic and off by default.** Set `COUNTERSIGN_USERS="asha:a-long-password"` to turn it on, and history will
   record names. It needs HTTPS in front of it. Accounts are managed in the settings, and any desk account can change rules.
+  For a public demo, `COUNTERSIGN_PUBLIC_VIEW=true` lets anyone look without a password while the server refuses their
+  changes.
 - **Alerts go to the app and one webhook,** such as Slack. There is no email and no rota.
 - **The Docker image was written on a machine without Docker.** CI builds and starts it.
 - **The demo flatters the model.** The demo queue contains the frauds it was trained on. The figures on the Model page

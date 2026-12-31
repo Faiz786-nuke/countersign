@@ -43,7 +43,7 @@
 .queue {
   display: grid;
   grid-template-columns: 380px minmax(0, 1fr);
-  height: calc(100dvh - 60px);
+  height: calc(100dvh - var(--above, 60px));
 }
 
 .queue-list {

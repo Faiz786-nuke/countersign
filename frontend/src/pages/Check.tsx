@@ -10,6 +10,7 @@ import { api, ApiError } from '../lib/api'
 import { EXAMPLES, ORDINARY, toFields, type Draft } from '../lib/draft'
 import { explain, formatHour, formatMoney, OUTCOMES } from '../lib/format'
 import { useDebounced, useTitle } from '../lib/hooks'
+import { useCanChange } from '../lib/me'
 import { useRefresh } from '../lib/refresh'
 import type { PaymentFields } from '../lib/types'
 import { ImportCsv } from './ImportCsv'
@@ -17,20 +18,23 @@ import { ImportCsv } from './ImportCsv'
 export function Check() {
   useTitle('Check a payment')
   const [params, setParams] = useSearchParams()
-  const mode = params.get('from') === 'csv' ? 'csv' : 'one'
+  const canChange = useCanChange()
+  const mode = params.get('from') === 'csv' && canChange ? 'csv' : 'one'
   return (
     <div className="page">
       <div className="page-head">
         <h1>Check a payment</h1>
-        <Segmented
-          label="What to check"
-          value={mode}
-          onChange={(next) => setParams(next === 'csv' ? { from: 'csv' } : {}, { replace: true })}
-          options={[
-            { value: 'one', label: 'One payment' },
-            { value: 'csv', label: 'CSV file' },
-          ]}
-        />
+        {canChange && (
+          <Segmented
+            label="What to check"
+            value={mode}
+            onChange={(next) => setParams(next === 'csv' ? { from: 'csv' } : {}, { replace: true })}
+            options={[
+              { value: 'one', label: 'One payment' },
+              { value: 'csv', label: 'CSV file' },
+            ]}
+          />
+        )}
       </div>
       {mode === 'one' ? <OnePayment /> : <ImportCsv />}
     </div>
@@ -52,6 +56,7 @@ function OnePayment() {
   const navigate = useNavigate()
   const refresh = useRefresh()
   const toast = useToast()
+  const canChange = useCanChange()
   const [draft, setDraft] = useState(ORDINARY)
   const [id, setId] = useState(newId)
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((all) => ({ ...all, [key]: value }))
@@ -85,7 +90,7 @@ function OnePayment() {
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    if (fields) record.mutate({ ...fields, id: id.trim() })
+    if (fields && canChange) record.mutate({ ...fields, id: id.trim() })
   }
 
   return (
@@ -180,14 +185,16 @@ function OnePayment() {
           )}
         </Field>
 
-        <div className="record">
-          <Field label="Payment id" error={errorFor('id')}>
-            {(props) => <input {...props} type="text" className="mono" value={id} onChange={(event) => setId(event.target.value)} />}
-          </Field>
-          <button type="submit" className="button button-primary" disabled={!fields || record.isPending}>
-            {record.isPending ? 'Recording' : 'Record payment'}
-          </button>
-        </div>
+        {canChange && (
+          <div className="record">
+            <Field label="Payment id" error={errorFor('id')}>
+              {(props) => <input {...props} type="text" className="mono" value={id} onChange={(event) => setId(event.target.value)} />}
+            </Field>
+            <button type="submit" className="button button-primary" disabled={!fields || record.isPending}>
+              {record.isPending ? 'Recording' : 'Record payment'}
+            </button>
+          </div>
+        )}
         {record.isError && recordErrors.length === 0 && (
           <p className="field-error" role="alert">
             {record.error.message}
@@ -210,7 +217,7 @@ function OnePayment() {
               <div role="status">
                 <Tag tone={OUTCOMES[score.data.outcome].tone}>{OUTCOMES[score.data.outcome].label}</Tag>
                 <p>{explain(score.data)}</p>
-                <p className="field-help">Nothing is saved until you record it.</p>
+                <p className="field-help">{canChange ? 'Nothing is saved until you record it.' : 'Nothing is saved.'}</p>
               </div>
             </div>
             <Evidence {...score.data} rank={score.data.model_rank} rulesChecked={score.data.rules_checked} />

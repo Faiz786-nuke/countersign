@@ -8,6 +8,7 @@ import { Failed, Loading, StandingTag } from '../components/ui'
 import { api } from '../lib/api'
 import { byWhom, channelLabel, formatMoney, formatTime } from '../lib/format'
 import { useShortcuts } from '../lib/hooks'
+import { useCanChange } from '../lib/me'
 import { useRefresh } from '../lib/refresh'
 import type { CaseEvent, Decision, FraudReport, PaymentDetail } from '../lib/types'
 
@@ -21,6 +22,7 @@ export function CaseView({ id, onDecided }: { id: string; onDecided: () => void 
   const queries = useQueryClient()
   const toast = useToast()
   const refresh = useRefresh()
+  const canChange = useCanChange()
   const detail = useQuery({ queryKey: ['payment', id], queryFn: () => api.payment(id) })
 
   const decide = useMutation({
@@ -72,8 +74,13 @@ export function CaseView({ id, onDecided }: { id: string; onDecided: () => void 
         <Seal payment={payment} rank={payment.model_rank} outcome={payment.outcome} />
       </header>
 
-      {payment.case_status === 'open' && (
+      {payment.case_status === 'open' && canChange && (
         <DecisionBar busy={decide.isPending} onDecide={(decision, note) => decide.mutate({ decision, note })} />
+      )}
+      {payment.case_status === 'open' && !canChange && (
+        <div className="decision decided">
+          <p>This case is waiting for an analyst to confirm the fraud or release the payment.</p>
+        </div>
       )}
       {payment.case_status && payment.case_status !== 'open' && (
         <div className="decision decided">
@@ -82,23 +89,27 @@ export function CaseView({ id, onDecided }: { id: string; onDecided: () => void 
             {payment.decided_at && ` on ${formatTime(payment.decided_at)}`}
             {payment.case_note && <q>{payment.case_note}</q>}
           </p>
-          <button
-            type="button"
-            className="button"
-            disabled={decide.isPending}
-            onClick={() => decide.mutate({ decision: 'reopen' })}
-          >
-            Reopen case
-          </button>
+          {canChange && (
+            <button
+              type="button"
+              className="button"
+              disabled={decide.isPending}
+              onClick={() => decide.mutate({ decision: 'reopen' })}
+            >
+              Reopen case
+            </button>
+          )}
         </div>
       )}
 
       {!payment.case_status && (
         <div className="decision decided">
           <p>This payment passed, so there is nothing to decide. If it was fraud, report it and a case will open.</p>
-          <Link className="button" to={`/reports?payment=${encodeURIComponent(payment.id)}`}>
-            Report fraud
-          </Link>
+          {canChange && (
+            <Link className="button" to={`/reports?payment=${encodeURIComponent(payment.id)}`}>
+              Report fraud
+            </Link>
+          )}
         </div>
       )}
 

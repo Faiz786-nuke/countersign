@@ -44,6 +44,8 @@ class Settings(BaseSettings):
     users: SecretStr = SecretStr("")
     #: Banks and merchants, written the same way. They can report fraud under their own name, and nothing else.
     partners: SecretStr = SecretStr("")
+    #: Lets people without a password look at everything and change nothing. Everything they can see must be demo data.
+    public_view: bool = False
     #: Names this app is reached by, separated by commas. Requests for any other name are refused.
     allowed_hosts: str = "localhost,127.0.0.1,[::1]"
 
@@ -78,10 +80,12 @@ class Settings(BaseSettings):
         return value
 
     @model_validator(mode="after")
-    def _check_partners(self) -> Self:
+    def _check_accounts(self) -> Self:
         # Without a user, sign-in is off and everyone could do everything, partners included.
         if self.partners and not self.users:
             raise ValueError("COUNTERSIGN_PARTNERS needs COUNTERSIGN_USERS to be set as well")
+        if self.public_view and not self.users:
+            raise ValueError("COUNTERSIGN_PUBLIC_VIEW needs COUNTERSIGN_USERS, or visitors could change things too")
         if both := set(_pairs(self.users)) & set(_pairs(self.partners)):
             raise ValueError(f"listed as a user and as a partner: {', '.join(sorted(both))}")
         return self
