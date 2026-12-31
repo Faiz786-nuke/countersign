@@ -23,6 +23,11 @@ make run     # http://localhost:8000
 Settings are listed in [.env.example](.env.example): sign-in, partner accounts, Postgres and a webhook for alerts.
 `make backup` copies the database while the app runs.
 
+To publish it on Vercel, use the files at the top of the repository: [app.py](app.py) starts the app and
+[vercel.json](vercel.json) builds the client. Set `DATABASE_URL`, `COUNTERSIGN_USERS`, `COUNTERSIGN_ALLOWED_HOSTS` and
+`COUNTERSIGN_PUBLIC_URL` there. Publishing does not change the database, so run `countersign setup` against it first,
+and again when a release adds a migration.
+
 For development, `make dev` runs both sides with reload, and `make check` runs everything CI does.
 
 ## What to look at first
@@ -79,7 +84,7 @@ banknotes. Ordinary payments draw cleanly. Risky ones come apart.
 
 ## How it is checked
 
-- 176 backend tests, run on both SQLite and Postgres, and 28 frontend tests. Each bug that we
+- 179 backend tests, run on both SQLite and Postgres, and 28 frontend tests. Each bug that we
   reproduced in the prototype's request handling has a regression test.
 - `mypy --strict`, strict TypeScript, `ruff`, `oxlint` and the DESIGN.md linter all pass clean.
 - Every page was audited with axe-core in both themes at desktop, laptop and phone width, with

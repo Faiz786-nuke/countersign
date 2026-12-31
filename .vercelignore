@@ -1,0 +1,9 @@
+/.github
+/backend/tests
+/data
+/docs
+/legacy
+/var
+.env*
+.venv
+node_modules

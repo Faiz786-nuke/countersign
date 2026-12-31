@@ -154,5 +154,6 @@ lost. For Postgres, use `pg_dump` or continuous archiving.
 **Proven in CI.** Every push runs the tests on SQLite and Postgres, builds the Docker image, starts it and checks that it
 answers.
 
-**Not proven.** The app has not been deployed to a public server, has never handled real payments, and has been under
-load for only a few minutes at a time.
+**Running in public.** A read-only demo with sample payments runs on Vercel with Postgres.
+
+**Not proven.** The app has never handled real payments, and has been under load for only a few minutes at a time.
